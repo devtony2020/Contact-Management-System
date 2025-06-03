@@ -1,0 +1,57 @@
+﻿@model CMS.Models.TowingSticker
+
+@{
+    ViewBag.Title = "Details";
+
+}
+
+@if (Request.IsAuthenticated)
+{
+
+
+
+    <h2>Details</h2>
+
+    <div>
+        <h4>TowingSticker</h4>
+        <hr />
+        <dl class="dl-horizontal">
+            <dt>
+                @Html.DisplayNameFor(model => model.TowingNumber)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.TowingNumber)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.VehicleNumber)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.VehicleNumber)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.InsuredName)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.InsuredName)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.PolicyNumber)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.PolicyNumber)
+            </dd>
+
+        </dl>
+    </div>
+    <p>
+        @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
+        @Html.ActionLink("Back to List", "Index")
+    </p>
+}

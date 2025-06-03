@@ -1,0 +1,414 @@
+﻿@using Microsoft.AspNet.Identity
+@using Microsoft.AspNet.Identity.EntityFramework
+@using CMS.Models
+@model IEnumerable<CMS.Models.ApplicationUser>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@{
+    ViewBag.Title = "ListUsers";
+    var roleManager = ViewBag.RoleManager as RoleManager<Microsoft.AspNet.Identity.EntityFramework.IdentityRole>;
+    var userManager = ViewBag.UserManager as UserManager<CMS.Models.ApplicationUser>;
+    int count = 1;
+}
+@if (Request.IsAuthenticated)
+{
+
+    <h2 class="fw-bold text-success text-center"><i class="fa fa-fw fa-users"></i> Users</h2>
+
+
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <th>Role</th>
+
+                        <th>Actions</th>
+
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>@count</td>
+                            <td>@user.UserName</td>
+                            <td>@user.Email</td>
+
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <td>
+                                    @foreach (var role in userManager.GetRoles(user.Id))
+                                    {
+                                        <span>@role</span>
+                                    }
+                                </td>
+                            }
+                            <td class="text-center">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <div class="d-flex justify-content-center gap-2" role="group">
+                                        <!-- Edit Button -->
+                                        <a href="@Url.Action("EditUser", "Account", new { id = user.Id })"
+                                           class="btn btn-edit edit-branch"
+                                           data-bs-toggle="tooltip" data-bs-placement="top"
+                                           title="Edit @user.UserName">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+
+                                        <!-- Delete Button with Modal Trigger -->
+                                        <!--<button type="button"
+                                                class="btn btn-delete delete-branch"
+                                                data-toggle="modal"
+                                                data-target="#deleteUserModal"
+                                                data-userid="@user.Id"
+                                                data-username="@user.UserName"
+                                                title="Delete @user.UserName">
+                                           <i class="fas fa-trash-alt"></i> Delete
+                                        </button>-->
+
+                                        @if (user.LockoutEndDateUtc.HasValue && user.LockoutEndDateUtc.Value > DateTime.UtcNow)
+                                        {
+                                            <!-- Account is disabled -->
+                                            using (Html.BeginForm("EnableAccount", "Account", FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("id", user.Id)
+                                                <button type="submit" class="btn btn-success rounded-pill px-3" title="Enable Account">
+                                                    <i class="fas fa-unlock"></i> Enable
+                                                </button>
+
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <!-- Account is enabled -->
+                                            using (Html.BeginForm("DisableAccount", "Account", FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("id", user.Id)
+                                                <button type="submit" class="btn btn-danger rounded-pill px-3" title="Disable Account">
+                                                    <i class="fas fa-lock"></i> Disable
+                                                </button>
+                                            }
+                                        }
+
+
+
+
+
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                        count++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center">No users found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+
+    if (User.IsInRole("Admin"))
+    {
+        <button type="button" class="btn btn-success rounded-circle shadow-lg"
+                style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; font-size: 24px; display: flex; justify-content: center; align-items: center;"
+                data-toggle="modal" data-target="#addUserModal"
+                title="Add New User">
+            <i class="fas fa-plus"></i>
+        </button>
+    }
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1" role="dialog" aria-labelledby="addUserModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                @using (Html.BeginForm("AddUser", "Account", FormMethod.Post, new { id = "addUserForm", @class = "form-horizontal" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addUserModalLabel">Add New User</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="Email">Email</label>
+                            <input type="email" name="Email" class="form-control" required />
+                        </div>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="UserName">Username</label>
+                            <input type="text" id="UserName" name="UserName" class="form-control" required />
+                        </div>
+                    </div>
+
+
+
+
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary-gradient" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-secondary-gradient">Add User</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+    @section scripts {
+        <script>
+            $(document).ready(function () {
+                $('#addUserForm').submit(function (e) {
+                    e.preventDefault();
+
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        method: $(this).attr('method'),
+                        data: $(this).serialize(),
+                        success: function (response) {
+                            if (response.success) {
+                                $('#addUserModal').modal('hide');
+                                location.reload();
+                            } else {
+                                let errorMsg = response.message || (response.errors ? response.errors.join(", ") : "Unknown error.");
+                                alert("Failed to create user: " + errorMsg);
+                            }
+                        },
+                        error: function () {
+                            alert("Something went wrong while creating the user.");
+                        }
+                    });
+                });
+            });
+
+                    //$('#deleteUserModal').on('show.bs.modal', function (event) {
+                    //    var button = $(event.relatedTarget);
+                    //    var userId = button.data('userid');
+                    //    var username = button.data('username');
+
+                    //    var modal = $(this);
+                    //    modal.find('#deleteUserId').val(userId);
+                    //    modal.find('#deleteUsername').text(username);
+                    //});
+
+
+
+        </script>
+    }
+    <style>
+
+
+
+
+
+        .action-btn {
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            }
+
+        .action-edit {
+            background: linear-gradient(45deg, #007bff, #00c6ff);
+            color: #fff;
+        }
+
+            .action-edit:hover {
+                background: linear-gradient(45deg, #0056b3, #00aaff);
+                color: #fff !important;
+                text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+            }
+
+        .action-details {
+            background: linear-gradient(45deg, #17a2b8, #5be4ff);
+            color: #fff;
+        }
+
+            .action-details:hover {
+                background: linear-gradient(45deg, #117a8b, #3cdfff);
+                color: #fff !important;
+                text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+            }
+
+        .action-delete {
+            background: linear-gradient(45deg, #dc3545, #ff6b6b);
+            color: #fff;
+        }
+
+            .action-delete:hover {
+                background: linear-gradient(45deg, #c82333, #ff4d4d);
+                color: #fff !important;
+            }
+
+        .action-btn i {
+            font-size: 1rem;
+        }
+
+
+
+
+
+
+        .btn-edit {
+            background: linear-gradient(to right, #800080, #a64ca6); /* Purple gradient */
+            color: #fff;
+            padding: 0.4rem 1rem;
+            border-radius: 25px;
+            font-weight: 400;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(128, 0, 128, 0.2); /* Subtle purple shadow */
+        }
+
+            .btn-edit:hover {
+                background: linear-gradient(to right, #5a005a, #8e3b8e); /* Darker purple hover */
+                transform: translateY(-2px);
+            }
+
+
+        .btn-delete {
+            background: linear-gradient(to right, #ef4444, #b91c1c);
+            color: #fff;
+            padding: 0.3rem 0.75rem;
+            border-radius: 25px;
+            font-weight: 400;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(185, 28, 28, 0.2);
+        }
+
+            .btn-delete:hover {
+                background: linear-gradient(to right, #dc2626, #991b1b);
+                transform: translateY(-2px);
+            }
+
+
+        .btn-add-agency {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+            .btn-add-agency:hover {
+                background-color: #1b5e20;
+                color: white;
+            }
+
+        .btn-primary-gradient {
+            background: linear-gradient(to right, #6366f1, #4338ca);
+            color: #fff;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(67, 56, 202, 0.2);
+        }
+
+            .btn-primary-gradient:hover {
+                background: linear-gradient(to right, #4f46e5, #312e81);
+                transform: translateY(-2px);
+            }
+
+
+        .btn-secondary-gradient {
+            background: linear-gradient(45deg, #d32f2f, #e57373);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            transition: background 0.3s ease;
+            border-radius: 30px;
+        }
+
+            .btn-secondary-gradient:hover {
+                background: linear-gradient(45deg, #b71c1c, #d32f2f);
+                transform: translateY(-2px);
+            }
+
+
+
+
+
+
+        /* Stylish Page Title */
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #6366f1, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Table Header Enhancement */
+        table thead th {
+            background-color: #f1f5f9;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+            color: #334155;
+            text-align: center;
+        }
+
+        /* Table Row Hover Effect */
+        table tbody tr:hover {
+            background-color: #f0f9ff;
+            transition: background-color 0.3s ease;
+        }
+    </style>
+

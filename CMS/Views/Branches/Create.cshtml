@@ -1,0 +1,55 @@
+﻿@model CMS.Models.Branch
+
+@{
+    ViewBag.Title = "Create Branch";
+}
+
+@if (Request.IsAuthenticated)
+{
+    <h2 class="fw-bold text-success text-center">Create New Branch</h2>
+
+    using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="card shadow p-4">
+            <h4 class="mb-3">Branch Details</h4>
+            <hr />
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.BranchName, htmlAttributes: new { @class = "form-label" })
+                
+                    @Html.EditorFor(model => model.BranchName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.BranchName, "", new { @class = "text-danger" })
+          
+            </div>
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.BranchContact, htmlAttributes: new { @class = "form-label" })
+                
+                    @Html.EditorFor(model => model.BranchContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.BranchContact, "", new { @class = "text-danger" })
+               
+            </div>
+
+            <div class="form-group mb-4">
+                @Html.LabelFor(model => model.SecondaryContact, htmlAttributes: new { @class = "form-label" })
+                
+                    @Html.EditorFor(model => model.SecondaryContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.SecondaryContact, "", new { @class = "text-danger" })
+               
+            </div>
+
+           
+                <div class="d-flex justify-content-between">
+                    <input type="submit" value="Create" class="btn" style="background-color: #94038f; color: white; " />
+                    @Html.ActionLink(" Back to List", "Index", null, new { @class = "btn btn-secondary" })
+                </div>
+        </div>
+    }
+
+    @section Scripts {
+        @Scripts.Render("~/bundles/jqueryval")
+    }
+}

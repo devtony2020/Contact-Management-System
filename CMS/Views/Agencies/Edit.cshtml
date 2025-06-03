@@ -1,0 +1,57 @@
+﻿@model CMS.Models.Agency
+
+@{
+    ViewBag.Title = "Edit Agency";
+}
+
+@if (Request.IsAuthenticated)
+{
+    <div class="container mt-5">
+        <h2 class="fw-bold text-success text-center">Edit Agency</h2>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="card shadow-sm p-4 rounded">
+                <h4 class="mb-3">Agency Details</h4>
+                <hr />
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.AgencyID)
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.AgencyName, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.AgencyName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.AgencyName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.AgencyContact, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.AgencyContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.AgencyContact, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.SecondaryContact, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.SecondaryContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.SecondaryContact, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.BranchID, "Branch", new { @class = "form-label" })
+                    @Html.DropDownList("BranchID", null, new { @class = "form-select" })
+                    @Html.ValidationMessageFor(model => model.BranchID, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="text-end">
+                    <input type="submit" value="Save" class="btn btn-success" />
+                    @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary ms-2" })
+                </div>
+            </div>
+        }
+
+        @section Scripts {
+            @Scripts.Render("~/bundles/jqueryval")
+        }
+    </div>
+}

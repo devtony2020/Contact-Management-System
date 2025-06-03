@@ -1,0 +1,47 @@
+﻿@model IEnumerable<CMS.Models.Staff>
+
+@{
+    ViewBag.Title = "Staff Report";
+}
+
+
+
+@if (Request.IsAuthenticated)
+
+{
+
+
+
+    <h2>Staff Report</h2>
+
+    <p>
+        <a href="@Url.Action("ExportToPdf", "Staffs")" class="btn btn-primary">
+            Download as PDF
+        </a>
+    </p>
+
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Staff Name</th>
+                <th>Email</th>
+                <th>Contact</th>
+                <th>Branch</th>
+                <th>Agency</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var staff in Model)
+            {
+                <tr>
+                    <td>@staff.StaffName</td>
+                    <td>@staff.Email</td>
+                    <td>@staff.Contact</td>
+                    <td>@staff.Branch?.BranchName</td>
+                    <td>@staff.Agency?.AgencyName</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

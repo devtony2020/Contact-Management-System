@@ -1,0 +1,476 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@ViewBag.Title - CMS</title>
+    <link rel="icon" type="image/jpg" href='@Url.Content("~/img/Unique-Insurance.jpg")'>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/FrontEnd/concept-master/assets/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/FrontEnd/concept-master/assets/vendor/fonts/circular-std/style.css">
+    <link rel="stylesheet" href="~/FrontEnd/concept-master/assets/libs/css/style.css">
+    <link rel="stylesheet" href="~/FrontEnd/concept-master/assets/vendor/fonts/fontawesome/css/fontawesome-all.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+          integrity="sha512-dB1v8tRVK0rRfBMbJkBBZPBqV5dy+gPaGmF8u1qZCwYgFjTb8iN2ftEcLJZAZ7LEuICBLQexXq+qSHUWxjKA2w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+    <link href="~/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+
+
+
+
+
+    @RenderSection("styles", required: false)
+
+    <style>
+        .btn-primary-gradient {
+            background: linear-gradient(to right, #6366f1, #4338ca);
+            color: #fff;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(67, 56, 202, 0.2);
+        }
+
+            .btn-primary-gradient:hover {
+                background: linear-gradient(to right, #4f46e5, #312e81);
+                transform: translateY(-2px);
+            }
+
+
+        .btn-secondary-gradient {
+            background: linear-gradient(45deg, #d32f2f, #e57373);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+            border-radius: 30px;
+        }
+
+            .btn-secondary-gradient:hover {
+                background: linear-gradient(45deg, #b71c1c, #d32f2f);
+                transform: translateY(-2px);
+            }
+
+
+
+
+
+
+
+        .nav-user-img img {
+            border: 2px solid #007bff;
+            width: 35px;
+            height: 35px;
+            object-fit: cover;
+        }
+        /* User Avatar Styling */
+        .nav-user-img {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-collapse {
+            justify-content: flex-end !important; /* Make sure the items align to the right */
+        }
+
+
+
+        html, body {
+            text-decoration: none;
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-main-wrapper {
+            min-height: 100vh;
+            flex:1;
+            display: flex;
+            flex-direction: column;
+            /*  flex: 1;
+            display: flex;
+            flex-direction: column;*/
+        }
+
+        .dashboard-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+       /* .container-fluid.dashboard-content {
+            flex: 1;
+        }*/
+
+        .footer {
+            flex-shrink: 0;
+            background-color: #f8f9fa;
+            padding: 10px 0;
+            text-align: center;
+            width: auto;
+        }
+
+        .nav-left-sidebar.show {
+            left: 0;
+        }
+
+        a {
+            text-decoration: none !important;
+        }
+
+
+
+        .nav-left-sidebar {
+            background: linear-gradient(to bottom, #1e7e34, #19692c);
+            color: white !important;
+        }
+
+            .nav-left-sidebar.show {
+                transform: translateX(0);
+            }
+
+
+
+        .nav-left-sidebar {
+            position: fixed;
+            top: 55px;
+            bottom:70px; /* height of navbar */
+            left: 0;
+            width: 250px;
+            height: calc(100% - 55px); /* adjust based on navbar height */
+            overflow-y: auto;
+          /*  z-index: 1000;*/
+        }
+
+
+
+
+
+            .nav-left-sidebar .navbar-nav .nav-link {
+                color: white !important;
+                font-weight: 500;
+                transition: background-color 0.3s ease, padding-left 0.3s ease;
+            }
+
+                .nav-left-sidebar .navbar-nav .nav-link i {
+                    color: white !important;
+                    transition: transform 0.3s ease;
+                }
+
+                .nav-left-sidebar .navbar-nav .nav-link:hover,
+                .nav-left-sidebar .navbar-nav .nav-link.active {
+                    background-color: black !important; /* Brighter green for hover/active */
+                    color: white !important;
+                    padding-left: 25px; /* Slide in effect */
+                }
+
+                    .nav-left-sidebar .navbar-nav .nav-link:hover i,
+                    .nav-left-sidebar .navbar-nav .nav-link.active i {
+                        color: white !important;
+                        transform: scale(1.1); /* Slight icon zoom on hover/active */
+                    }
+
+            .nav-left-sidebar .nav-divider {
+                color: #e9fbe8 !important;
+                font-weight: bold;
+                padding: 10px 15px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+
+     
+    </style>
+</head>
+<body>
+
+    @if (Request.IsAuthenticated)
+    {
+
+        <div class="dashboard-main-wrapper">
+
+
+            <div class="dashboard-header">
+                <nav class="navbar navbar-expand-lg bg-white fixed-top   ">
+
+
+
+                    <div class="container-fluid d-flex justify-content-between align-items-center">
+                        <button class="btn btn-success d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <!-- Left: Brand -->
+                        <a class="navbar-brand" style="color: #28a745;" href="@Url.Action("Index", "Home")">CMS</a>
+                        <ul class="navbar-nav d-flex flex-row align-items-center mb-0">
+                            <li class="nav-item dropdown nav-user">
+                                <a class="nav-link nav-user-img" href="#" id="navbarDropdownMenuLink2" data-toggle="dropdown"
+                                   aria-haspopup="true" aria-expanded="false">
+                                    <img src="~/FrontEnd/concept-master/assets/images/user.png"
+                                         alt="" class="user-avatar-md rounded-circle">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-right nav-user-dropdown"
+                                     aria-labelledby="navbarDropdownMenuLink2"
+                                     style="position: absolute; top: 100%; right: 0; z-index: 9999;">
+                                    <div class="nav-user-info" style="background-color:green">
+                                        <h5 class="mb-0 text-white nav-user-name">@User.Identity.Name</h5>
+                                        <span class="status"></span><span class="ml-2">Available</span>
+                                    </div>
+                                    <a class="dropdown-item" href="@Url.Action("Index", "Manage")">
+                                        <i class="fas fa-cog mr-2"></i>Setting
+                                    </a>
+                                    @using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <a href="javascript:void(0);" class="dropdown-item" onclick="confirmLogout()">
+                                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                                        </a>
+                                    }
+                                </div>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+
+                    <!-- Sidebar Toggle Button for Small Screens -->
+                    <!--<button class="btn btn-success d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>-->
+                </nav>
+            </div>
+
+            @if (Request.IsAuthenticated)
+            {
+                <div class="nav-left-sidebar sidebar-dark  d-none d-lg-block" id="sidebarMenu">
+                    <div class="menu-list">
+                        <nav class="navbar navbar-expand-lg navbar-light">
+                            <div class="nav-divider" style="color:white; font-size: 1.2rem; padding: 15px;">Dashboard</div>
+
+                            <button class="btn btn-success d-lg-none" type="button" onclick="toggleSidebar()"
+                                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                                    aria-expanded="false" aria-label="Toggle navigation">
+                                *>
+                                <span class="navbar-toggler-icon"></span>
+                            </button>
+
+                            <div class="collapse d-lg-block nav-left-sidebar sidebar-dark" id="sidebarMenu">
+                                <div class="collapse navbar-collapse" id="navbarNav">
+                                    <ul class="navbar-nav flex-column">
+                                        <li class="nav-divider">Setup</li>
+
+                                        <li class="nav-item">
+                                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Branches" ? "active" : "")"
+                                               href="@Url.Action("Index", "Branches")">
+                                                <i class="fas fa-code-branch"></i>Branches
+                                            </a>
+                                        </li>
+
+                                        <li class="nav-item">
+                                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Agencies" ? "active" : "")"
+                                               href="@Url.Action("Index", "Agencies")">
+                                                <i class="fas fa-building"></i>Agencies
+                                            </a>
+                                        </li>
+
+                                        <li class="nav-item">
+                                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Staffs" ? "active" : "")"
+                                               href="@Url.Action("Index", "Staffs")">
+                                                <i class="fas fa-user-tie"></i>Staff
+                                            </a>
+                                        </li>
+
+
+                                        <li class="nav-item">
+                                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "TowingStickers" ? "active" : "")"
+                                               href="@Url.Action("Index", "TowingStickers")">
+                                                <i class="fas fa-ticket-alt"></i>Towing Sticker
+                                            </a>
+                                        </li>
+
+
+                                        @if (User.IsInRole("Admin"))
+                                        {
+
+                                            <li class="nav-divider">Management</li>
+                                            <li class="nav-item">
+                                                <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Account" ? "active" : "")"
+                                                   href="@Url.Action("ListUsers", "Account")">
+                                                    <i class="fa fa-fw fa-users"></i>Users
+                                                </a>
+                                            </li>
+
+
+
+
+
+                                            <li class="nav-item">
+                                                <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "AuditLogs" ? "active" : "")"
+                                                   href="@Url.Action("Index", "AuditLogs")">
+                                                    <i class="fa fa-fw fa-clipboard-list"></i> Audit Logs
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            }
+            <div class="dashboard-wrapper">
+                <div class="container-fluid dashboard-content">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                            @TempData["Success"]
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    }
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["Error"]
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </div>
+            </div>
+
+
+
+            <!-- Logout Modal -->
+            <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="logoutModalLabel">
+                                <i class="fas fa-sign-out-alt"></i> Confirm Logout
+                            </h5>
+                            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to log out?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary-gradient" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary-gradient" onclick="document.getElementById('logoutForm').submit();">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+
+
+
+
+            @*<footer class="footer bg-dark text-white py-3 mt-auto" style="margin-left: 250px;">
+                    <div class="container align-items-center">
+                        <span class="d-block text-center text-sm-start">
+                            <i class="fas fa-shield-alt me-2 text-truncate"></i>
+                            <em>Secured & Managed by Unique Insurance-IT</em>
+                        </span>
+                    </div>
+                </footer>*@
+
+
+
+
+        </div>
+
+        <!-- Scripts -->
+        <script src="~/FrontEnd/concept-master/assets/vendor/jquery/jquery-3.3.1.min.js"></script>
+        <script src="~/FrontEnd/concept-master/assets/vendor/bootstrap/js/bootstrap.bundle.js"></script>
+        <script src="~/FrontEnd/concept-master/assets/concept-master/vendor/slimscroll/jquery.slimscroll.js"></script>
+        <script src="~/FrontEnd/concept-master/assets/libs/js/main-js.js"></script>
+        <script src="~/FrontEnd/concept-master/assets/libs/js/jvectormap.custom.js"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+        <!-- jQuery (required for Bootstrap 4/5 dropdown and collapse) -->
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+        <!-- Bootstrap Bundle with Popper (for dropdowns and collapses to work) -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+
+
+        <!-- jQuery (needed for Bootstrap 5 events and selectors you're using) -->
+        <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+
+
+
+
+
+
+        <script type="text/javascript">
+            $(document).ready(function () {
+                // Auto-dismiss alerts
+                setTimeout(function () {
+                    $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                        $(this).remove();
+                    });
+                }, 3000);
+
+                // Handle logout modal enter key
+                $('#logoutModal').on('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        $('#logoutForm').submit();
+                    }
+                });
+
+                // Sidebar toggle for mobile
+                $('#sidebarToggle').on('click', function () {
+                    $('.nav-left-sidebar').toggleClass('active');
+                });
+            });
+
+            function confirmLogout() {
+                $('#logoutModal').modal('show');
+            }
+
+
+           
+                function toggleSidebar() {
+                const sidebar = document.getElementById('sidebarMenu');
+                sidebar.classList.toggle('d-none');
+            }
+       
+
+
+
+        </script>
+
+
+        @RenderSection("scripts", required: false)
+    }
+</body>
+</html>

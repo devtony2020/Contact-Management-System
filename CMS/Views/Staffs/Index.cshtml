@@ -1,0 +1,503 @@
+﻿@model IEnumerable<CMS.Models.Staff>
+
+@{
+    ViewBag.Title = "Staff Record";
+
+}
+
+
+
+
+
+
+
+
+@if (Request.IsAuthenticated)
+
+{
+    <h2 class="fw-bold text-success text-center">📇 Staff Records</h2>
+
+
+    <div class="container mt-4">
+
+        <div class="d-flex justify-content-between align-items-end flex-wrap mb-3">
+
+
+            <!-- Export and Preview Buttons -->
+
+            <div class="d-flex  flex-wrap gap-2 mb-4">
+
+                <form method="get" action="@Url.Action("ExportPdf", "Staffs")" target="_blank">
+                    <input type="hidden" name="filter" value="@Request.QueryString["filter"]" />
+                    <input type="hidden" name="sortOrder" value="nameAsc" />
+                    <input type="hidden" name="preview" value="true" />
+                    <button type="submit" class="btn btn-outline-dark"> <i class="fas fa-eye me-2"></i> Preview PDF</button>
+                </form>
+
+
+
+
+                <!--Download Button-->
+                <form method="get" action="@Url.Action("ExportPdf", "Staffs")">
+                    <input type="hidden" name="filter" value="@Request.QueryString["filter"]" />
+                    <input type="hidden" name="sortOrder" value="nameAsc" />
+                    <input type="hidden" name="preview" value="false" />
+                    <button type="submit" class="btn btn-download">  <i class="fas fa-file-download me-2"></i> Download PDF</button>
+                </form>
+
+
+            </div>
+
+            <!-- Combined Branch and Agency Filter -->
+            <div class="d-flex gap-3 mb-3 justify-content-end">
+                <select id="combinedFilter" class="form-select" style="width: 300px;">
+                    <option value="">-- Filter by Branch or Agency --</option>
+
+                    <optgroup label="Branches">
+                        @foreach (var branch in ViewBag.Branches as List<CMS.Models.Branch>)
+                        {
+                            <option value="branch_@branch.BranchID">@branch.BranchName</option>
+                        }
+                    </optgroup>
+
+                    <optgroup label="Agencies">
+                        @foreach (var agency in ViewBag.Agencies as List<CMS.Models.Agency>)
+                        {
+                            <option value="agency_@agency.AgencyID">@agency.AgencyName</option>
+                        }
+                    </optgroup>
+                </select>
+
+                <button id="filterButton" class="btn btn-secondary">
+                    <i class="fas fa-filter"></i> Apply Filter
+                </button>
+
+
+                <!--Reset button-->
+                <form method="get" action="@Url.Action("Index", "Staffs")" style="display: inline;">
+                    <button type="submit" class="btn btn-warning" style="display: flex; align-items: center; gap: 4px;">
+                        <i class="fas fa-sync-alt"></i> Reset Filters
+                    </button>
+                </form>
+                </div>
+            </div>
+
+
+
+
+
+
+
+            <!-- Staff Table -->
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered shadow-sm">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>📍 Branch</th>
+                            <th><i class="fas fa-user"></i> Name</th>
+                            <th><i class="fas fa-phone"></i> Contact</th>
+                            <th><i class="fas fa-envelope"></i> Email</th>
+                            <th style="width: 180px;"><i class="fas fa-tools"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge badge-info">
+                                        @if (item.Agency != null)
+                                        {
+                                            @item.Agency.AgencyName
+                                        }
+                                        else if (item.Branch != null)
+                                        {
+                                            @item.Branch.BranchName
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Unknown</span>
+                                        }
+                                    </span>
+                                </td>
+                                <td>@item.StaffName</td>
+                                <td>
+                                    <a href="tel:@item.Contact" class="text-success">
+                                        <i class="fas fa-phone-alt"></i> @item.Contact
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="mailto:@item.Email" class="text-primary">
+                                        <i class="fas fa-envelope"></i> @item.Email
+                                    </a>
+                                </td>
+                                <td class="d-flex justify-content-start gap-2">
+                                    <a href="@Url.Action("Edit", "Staffs", new { id = item.StaffID })" class="btn btn-edit">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+
+                                    @*<a href="@Url.Action("Details", new { id = item.StaffID })" class="action-btn action-details">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </a>*@
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a href="javascript:void(0);"
+                                           class="btn btn-delete mx-1 delete-staff"
+                                           data-id="@item.StaffID"
+                                           data-name="@item.StaffName">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+
+        <a href="@Url.Action("Create", "Staffs")" class="btn-add-staff" title="Add New Staff">
+            <i class="fas fa-plus"></i>
+        </a>
+
+
+
+
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteStaffModal" tabindex="-1" role="dialog" aria-labelledby="deleteStaffModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <form id="deleteStaffForm" method="post" action="">
+                        @Html.AntiForgeryToken()
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirm Delete</h5>
+                            <button type="button" class="close" data-bs-dismiss="modal">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to delete <strong id="staffToDeleteName"></strong>?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary-gradient" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-secondary-gradient">Delete</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+
+
+
+
+        }
+
+
+
+
+
+
+
+
+        <!-- Custom Styles -->
+        <style>
+
+            /* Download Button - Fresh Green Look */
+            .btn-download {
+                background: linear-gradient(to right, #3fa46a, #2e7d4f); /* Softer green tones */
+                color: #ffffff;
+                padding: 0.5rem 1.2rem;
+                border-radius: 5px;
+                margin-right: 25px;
+                font-weight: 400;
+                border: none;
+                transition: all 0.3s ease;
+                box-shadow: 0 3px 8px rgba(47, 125, 79, 0.15);
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+            }
+
+                .btn-download:hover {
+                    background: linear-gradient(to right, #348a5a, #256d44); /* Slightly darker on hover */
+                    transform: translateY(-2px);
+                    color: #ffffff;
+                }
+
+
+            /* Preview Button - Deeper Teal */
+            .btn-preview {
+                background: linear-gradient(to right, #2f6f6f, #235454); /* Rich, darker teal */
+                color: #ffffff;
+                padding: 0.5rem 1.2rem;
+                border-radius: 5px;
+                font-weight: 400;
+                border: none;
+                transition: all 0.3s ease;
+                box-shadow: 0 3px 8px rgba(35, 84, 84, 0.25);
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            }
+
+                .btn-preview:hover {
+                    background: linear-gradient(to right, #265f5f, #1e4545); /* Even deeper on hover */
+                    transform: translateY(-2px);
+                    color: #ffffff;
+                }
+
+
+
+
+            .btn-add-staff {
+                background: #2e7d32; /* Green gradient */
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+                z-index: 1050;
+            }
+
+                .btn-add-staff:hover {
+                    background-color: #1b5e20;
+                    transform: translateY(-3px);
+                    color: white;
+                }
+
+            .action-btn {
+                font-weight: 500;
+                padding: 0.4rem 0.8rem;
+                border-radius: 30px;
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.9rem;
+                text-decoration: none;
+            }
+
+                .action-btn i {
+                    font-size: 1rem;
+                }
+
+            .btn-edit {
+                background: linear-gradient(to right, #800080, #a64ca6); /* Purple gradient */
+                color: #fff;
+                padding: 0.4rem 1rem;
+                border-radius: 25px;
+                font-weight: 400;
+                border: none;
+                transition: all 0.3s ease;
+                box-shadow: 0 3px 8px rgba(128, 0, 128, 0.2); /* Subtle purple shadow */
+            }
+
+                .btn-edit:hover {
+                    background: linear-gradient(to right, #5a005a, #8e3b8e); /* Darker purple hover */
+                    transform: translateY(-2px);
+                }
+
+
+
+            .action-details {
+                background: linear-gradient(45deg, #17a2b8, #5be4ff);
+                color: #fff;
+            }
+
+                .action-details:hover {
+                    background: linear-gradient(45deg, #117a8b, #3cdfff);
+                    color: #fff !important;
+                    text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+                }
+
+
+            .btn-delete {
+                background: linear-gradient(to right, #ef4444, #b91c1c);
+                color: #fff;
+                padding: 0.3rem 0.75rem;
+                border-radius: 25px;
+                font-weight: 400;
+                border: none;
+                transition: all 0.3s ease;
+                box-shadow: 0 3px 8px rgba(185, 28, 28, 0.2);
+            }
+
+                .btn-delete:hover {
+                    background: linear-gradient(to right, #dc2626, #991b1b);
+                    transform: translateY(-2px);
+                }
+
+
+
+            .btn-primary-gradient {
+                background: linear-gradient(to right, #800080, #a64ca6); /* Purple gradient */
+                color: #fff;
+                padding: 0.4rem 1.2rem;
+                border-radius: 30px;
+                font-weight: 400;
+                border: none;
+                transition: all 0.3s ease;
+                box-shadow: 0 3px 8px rgba(128, 0, 128, 0.2); /* Subtle purple shadow */
+            }
+
+                .btn-primary-gradient:hover {
+                    background: linear-gradient(to right, #5a005a, #8e3b8e); /* Darker purple for hover */
+                    transform: translateY(-2px);
+                }
+
+
+
+            .btn-secondary-gradient {
+                background: linear-gradient(45deg, #d32f2f, #e57373);
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                font-weight: 400;
+                border-radius: 4px;
+                transition: background 0.3s ease;
+                border-radius: 30px;
+            }
+
+                .btn-secondary-gradient:hover {
+                    background: linear-gradient(45deg, #b71c1c, #d32f2f);
+                    transform: translateY(-2px);
+                }
+
+
+
+
+            .btn-secondary {
+                background: linear-gradient(to right, #6c757d, #495057);
+                color: white;
+                border: none;
+                padding: 0.5rem 1.2rem;
+                border-radius: 5px;
+                font-weight: 400;
+                transition: all 0.3s ease;
+                box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            }
+
+                .btn-secondary:hover {
+                    background: linear-gradient(to right, #5a6268, #343a40);
+                    transform: translateY(-2px);
+                    color: white;
+                }
+        </style>
+
+        @section styles {
+            <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+        }
+
+
+
+
+        @*@section scripts {
+            <script>
+                $(document).ready(function () {
+                    setTimeout(function () {
+                        $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                            $(this).remove();
+                        });
+                    }, 3000);
+
+                    $('.delete-staff').click(function () {
+                        var id = $(this).data('id');
+                        var name = $(this).data('name');
+
+                        $('#staffToDeleteName').text(name);
+                        $('#deleteStaffForm').attr('action', '@Url.Action("Delete", "Staffs")/' + id);
+                        $('#deleteStaffModal').modal('show');
+                    });
+                });
+
+
+
+
+                    document.getElementById("filterButton").addEventListener("click", function () {
+                    var selectedValue = document.getElementById("combinedFilter").value;
+
+                    if (selectedValue) {
+                        // Redirect to a filtered action
+                        // Example assumes you have a Filter action in StaffsController
+                        window.location.href = '@Url.Action("Index", "Staffs")' + '?filter=' + encodeURIComponent(selectedValue);
+                    } else {
+                        // No filter selected, reload the default view
+                        window.location.href = '@Url.Action("Index", "Staffs")';
+                    }
+                });
+
+
+
+            </script>
+        }*@
+
+
+        @section scripts {
+            <script>
+        $(document).ready(function () {
+            // Auto-hide alerts
+            setTimeout(function () {
+                $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                    $(this).remove();
+                });
+            }, 3000);
+
+            // Delete staff modal trigger
+            $('.delete-staff').click(function () {
+                var id = $(this).data('id');
+                var name = $(this).data('name');
+
+                $('#staffToDeleteName').text(name);
+                $('#deleteStaffForm').attr('action', '@Url.Action("Delete", "Staffs")/' + id);
+                $('#deleteStaffModal').modal('show');
+            });
+
+            // Filter apply button
+            document.getElementById("filterButton").addEventListener("click", function () {
+                var selectedValue = document.getElementById("combinedFilter").value;
+
+                if (selectedValue) {
+                    window.location.href = '@Url.Action("Index", "Staffs")' + '?filter=' + encodeURIComponent(selectedValue);
+                } else {
+                    window.location.href = '@Url.Action("Index", "Staffs")';
+                }
+            });
+
+            // Update download/preview links on filter change
+            document.getElementById("combinedFilter").addEventListener("change", function () {
+                updateActionButtons(this.value);
+            });
+
+            // Initial setup on page load
+            updateActionButtons(document.getElementById("combinedFilter").value);
+        });
+
+        // Update download and preview button URLs based on selected filter
+        function updateActionButtons(filterValue) {
+            let urlBase = '@Url.Action("ExportPdf", "Staffs")';
+
+            if (filterValue) {
+                const query = `?filter=${filterValue}`;
+                $('#previewBtn').attr('href', urlBase + query + '&preview=true');
+                $('#downloadBtn').attr('href', urlBase + query);
+            } else {
+                $('#previewBtn').attr('href', urlBase + '?preview=true');
+                $('#downloadBtn').attr('href', urlBase);
+            }
+        }
+            </script>
+        }

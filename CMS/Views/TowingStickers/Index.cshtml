@@ -1,0 +1,569 @@
+﻿@model List<CMS.Models.TowingSticker>
+@using System.Linq
+
+@{
+    ViewBag.Title
+= "Towing Stickers";
+}
+
+
+
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+
+
+
+
+
+@if (Request.IsAuthenticated)
+{
+
+    <h2 class="fw-bold text-success text-center"> <i class="fas fa-ticket-alt"></i> Towing Sticker Records</h2>
+
+    if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+
+
+    <!-- Main Container -->
+<div class="container mt-4">
+
+    <!-- Header -->
+    @*<div class="d-flex justify-content-between align-items-center mb-4">
+
+            <a href="@Url.Action("Create", "TowingStickers")" class="btn btn-lg btn-create-sticker d-flex align-items-center gap-2 shadow-sm">
+                <i class="bi fs-5"></i> Create New Sticker
+            </a>
+        </div>*@
+
+
+    <!-- Date Filter Form -->
+    @using (Html.BeginForm("FilterByDate", "TowingStickers", FormMethod.Get, new { id = "filterForm" }))
+    {
+        <div class="row g-3 align-items-end mb-4">
+            <div class="col-md-3">
+                <label>Start Date</label>
+                <input type="date" name="startDate" id="startDate" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <label>End Date</label>
+                <input type="date" name="endDate" id="endDate" class="form-control" required />
+            </div>
+
+            <input type="hidden" name="actionType" id="actionType" />
+
+            <!-- Button Group Wrapped in a Column for Responsiveness -->
+            <div class="col-12 col-md-6 d-flex flex-column flex-md-row gap-2">
+                <button type="submit" class="btn btn-outline-dark w-100" onclick="setAction('preview', 'true')">
+                    <i class="fas fa-eye me-2"></i> Preview
+                </button>
+                <button type="submit" class="btn btn-success w-100" onclick="setAction('download')">
+                    Download PDF
+                </button>
+            </div>
+        </div>
+
+    }
+
+    <form method="get" class="row g-3 align-items-center mb-4">
+
+        <!-- Sort by Label -->
+        <div class="col-auto">
+            <label for="sortBy" class="col-form-label fw-semibold">Sort by:</label>
+        </div>
+
+        <!-- Sort by Dropdown -->
+        <div class="col-md-2">
+            <select name="sortBy" id="sortBy" class="form-select">
+                <option value="TowingNumber" @(ViewBag.SortBy == "TowingNumber" ? "selected" : "")>Towing Number</option>
+                <option value="VehicleNumber" @(ViewBag.SortBy == "VehicleNumber" ? "selected" : "")>Vehicle Number</option>
+                <option value="InsuredNumber" @(ViewBag.SortBy == "InsuredNumber" ? "selected" : "")>Insured Name</option>
+                <option value="PolicyNumber" @(ViewBag.SortBy == "PolicyNumber" ? "selected" : "")>Policy Number</option>
+                <option value="CreatedDate" @(ViewBag.SortBy == "Created Date" ? "selected" : "")>Created Date</option>
+
+
+            </select>
+        </div>
+
+        <!-- Sort Direction -->
+        <div class="col-md-2">
+            <select name="sortDirection" id="sortDirection" class="form-select">
+                <option value="asc" @(ViewBag.SortDirection == "asc" ? "selected" : "")>Ascending</option>
+                <option value="desc" @(ViewBag.SortDirection == "desc" ? "selected" : "")>Descending</option>
+            </select>
+        </div>
+
+        <!-- Sort Button -->
+        <div class="col-auto">
+            <button type="submit" class="btn btn-purple">
+                <i class="bi bi-sort-alpha-down"></i> Sort
+            </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="col-md-3">
+            <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" class="form-control" placeholder="Search Towing, Vehicle, Policy..." />
+        </div>
+
+        <!-- Search Button -->
+        <div class="col-auto">
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+
+        <!-- Clear Button (only show if search is active) -->
+        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm as string))
+        {
+            <div class="col-auto">
+                <a href="@Url.Action("Index", "TowingStickers")" class="btn btn-secondary">Clear</a>
+            </div>
+        }
+    </form>
+
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered shadow-sm">
+            <thead class="thead-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Towing Number</th>
+                    <th>Vehicle Number</th>
+                    <th>Insured Name</th>
+                    <th>Policy Number</th>
+                    <th>Date Created</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    int index = 1;
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@index</td>
+                            <td>@item.TowingNumber</td>
+                            <td>@item.VehicleNumber</td>
+                            <td>@item.InsuredName</td>
+                            <td>@item.PolicyNumber</td>
+                            <td>@item.CreatedDate</td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a href="@Url.Action("Edit", "TowingStickers", new { id = item.Id })"
+                                       class="action-btn action-edit me-2"
+                                       data-bs-toggle="tooltip" title="Edit">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
+                                    @*<a href="@Url.Action("Delete", "TowingStickers", new { id = item.Id })"
+                                           class="action-btn action-delete"
+                                           data-bs-toggle="tooltip" title="Delete">
+                                            <i class="bi bi-trash3"></i> Delete
+                                        </a>*@
+
+                                    <a href="javascript:void(0);"
+                                       class="action-btn action-delete delete-towingsticker"
+                                       data-id="@item.Id"
+                                       data-name="@item.TowingNumber">
+                                        <i class="fas fa-trash-alt"></i> Delete
+                                    </a>
+
+
+
+
+
+
+                                </div>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No towing stickers found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+
+    //Floating button
+    <a href="@Url.Action("Create", "TowingStickers")" class="btn-add-towingsticker" title="Add New Towing Sticker">
+        <i class="fas fa-plus"></i>
+    </a>
+
+
+
+
+
+
+
+
+
+
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteTowingStickerModal" tabindex="-1" role="dialog" aria-labelledby="deleteTowingStickerModal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <form id="deleteTowingSitckerForm" method="post" action="">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirm Delete</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete <strong id="towingstickerToDeleteName"></strong>?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary-gradient" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-secondary-gradient">Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <style>
+
+        .btn-download {
+            background: linear-gradient(to right, #3fa46a, #2e7d4f); /* Softer green tones */
+            color: #ffffff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            margin-right: 25px;
+            font-weight: 400;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(47, 125, 79, 0.15);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+            .btn-download:hover {
+                background: linear-gradient(to right, #348a5a, #256d44); /* Slightly darker on hover */
+                transform: translateY(-2px);
+                color: #ffffff;
+            }
+
+
+        /* Preview Button - Deeper Teal */
+        .btn-preview {
+            background: linear-gradient(to right, #2f6f6f, #235454); /* Rich, darker teal */
+            color: #ffffff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            font-weight: 400;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(35, 84, 84, 0.25);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+            .btn-preview:hover {
+                background: linear-gradient(to right, #265f5f, #1e4545); /* Even deeper on hover */
+                transform: translateY(-2px);
+                color: #ffffff;
+            }
+
+
+
+        .btn-add-towingsticker {
+            background: #2e7d32; /* Green gradient */
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            z-index: 1050;
+        }
+
+            .btn-add-towingsticker:hover {
+                background-color: #1b5e20;
+                transform: translateY(-3px);
+                color: white;
+            }
+
+
+
+
+        .action-btn {
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            }
+
+        .action-edit {
+            background: linear-gradient(45deg, #800080, #a64ca6); /* Purple tones */
+            color: #fff;
+        }
+
+            .action-edit:hover {
+                background: linear-gradient(45deg, #5a005a, #8e3b8e); /* Darker purple on hover */
+                color: #fff !important;
+                text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+            }
+
+
+        .action-details {
+            background: linear-gradient(45deg, #17a2b8, #5be4ff);
+            color: #fff;
+        }
+
+            .action-details:hover {
+                background: linear-gradient(45deg, #117a8b, #3cdfff);
+                color: #fff !important;
+                text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+            }
+
+        .action-delete {
+            background: linear-gradient(45deg, #dc3545, #ff6b6b);
+            color: #fff;
+        }
+
+            .action-delete:hover {
+                background: linear-gradient(45deg, #c82333, #ff4d4d);
+                color: #fff !important;
+            }
+
+        .action-btn i {
+            font-size: 1rem;
+        }
+
+        .custom-thead {
+            background: linear-gradient(to right, #e3f2fd, #bbdefb);
+        }
+
+            .custom-thead th {
+                color: white;
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.95rem;
+                letter-spacing: 0.5px;
+            }
+
+
+
+
+        .btn-purple {
+            background: linear-gradient(to right, #800080, #a64ca6); /* Purple gradient */
+            color: #fff;
+            padding: 0.3rem 0.75rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            box-shadow: 0 2px 6px rgba(128, 0, 128, 0.2);
+        }
+
+
+
+            .btn-purple:hover {
+                background: linear-gradient(to right, #5a005a, #8e3b8e); /* Darker purple hover */
+                transform: translateY(-2px);
+            }
+
+
+
+
+
+        #search:focus {
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            border-color: #0d6efd;
+        }
+    </style>
+
+
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const deleteLinks = document.querySelectorAll('.delete-towingsticker');
+            const deleteForm = document.getElementById('deleteTowingSitckerForm');
+            const towingNameSpan = document.getElementById('towingstickerToDeleteName');
+
+            deleteLinks.forEach(link => {
+                link.addEventListener('click', function () {
+                    const id = this.getAttribute('data-id');
+                    const name = this.getAttribute('data-name');
+
+                    // Update modal form action with the actual ID
+                    deleteForm.action = `/TowingStickers/Delete/${id}`;
+
+                    // Update the name shown in the confirmation message
+                    towingNameSpan.textContent = name;
+
+                    // Show the modal
+                    const modal = new bootstrap.Modal(document.getElementById('deleteTowingStickerModal'));
+                    modal.show();
+                });
+            });
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+
+        /// ✅ PDF Preview
+        function openPreview() {
+            const startDate = document.getElementById("startDate").value;
+            const endDate = document.getElementById("endDate").value;
+            const url = `/TowingStickers/FilterByDate?startDate=${startDate}&endDate=${endDate}&action=preview`;
+            window.open(url, '_blank');
+        }
+
+
+
+        // ✅ Tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+        // ✅ Everything wrapped safely once
+        document.addEventListener("DOMContentLoaded", function () {
+            // Store original content once
+            const cells = document.querySelectorAll("table tbody td");
+            cells.forEach(cell => {
+                if (!cell.dataset.original) {
+                    cell.dataset.original = cell.innerText;
+                }
+            });
+
+            // Search and highlight
+            function performSearch() {
+                const searchTerm = document.getElementById("search").value.trim().toLowerCase();
+                const rows = document.querySelectorAll("table tbody tr");
+
+                rows.forEach(row => {
+                    let matchFound = false;
+
+                    row.querySelectorAll("td").forEach(cell => {
+                        const originalText = cell.dataset.original || cell.innerText;
+                        const lowerText = originalText.toLowerCase();
+
+                        if (searchTerm && lowerText.includes(searchTerm)) {
+                            const regex = new RegExp(`(${searchTerm})`, "gi");
+                            cell.innerHTML = originalText.replace(regex, "<mark>$1</mark>");
+                            matchFound = true;
+                        } else {
+                            cell.innerHTML = cell.dataset.original || cell.innerText;
+                        }
+                    });
+
+                    row.style.display = matchFound || searchTerm === "" ? "" : "none";
+                });
+            }
+
+            // Debounced live search
+            let debounceTimer;
+            document.getElementById("search").addEventListener("input", function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(performSearch, 300);
+            });
+
+            // Button click search
+            document.getElementById("searchBtn").addEventListener("click", performSearch);
+        });
+
+
+        function setAction(type) {
+            document.getElementById("actionType").value = type;
+            document.getElementById("actionType").value.submit;
+
+        }
+
+
+
+
+
+
+
+
+
+
+    </script>
+}

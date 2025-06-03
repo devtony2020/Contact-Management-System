@@ -1,0 +1,47 @@
+﻿@model CMS.Models.Agency
+
+@{
+    ViewBag.Title = "Details";
+}
+
+@if (Request.IsAuthenticated)
+
+{
+
+    <h2>Details</h2>
+
+    <div>
+        <h4>Agency</h4>
+        <hr />
+        <dl class="dl-horizontal">
+            <dt>
+                @Html.DisplayNameFor(model => model.Branch.BranchName)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Branch.BranchName)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.AgencyName)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.AgencyName)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.AgencyContact)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.AgencyContact)
+            </dd>
+
+        </dl>
+    </div>
+    <p>
+        @Html.ActionLink("Edit", "Edit", new { id = Model.AgencyID }) |
+        @Html.ActionLink("Back to List", "Index")
+    </p>
+}

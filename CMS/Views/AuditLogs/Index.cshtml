@@ -1,0 +1,165 @@
+﻿@model PagedList.IPagedList<CMS.Models.AuditLog>
+@using PagedList.Mvc;
+@using PagedList;
+
+@{
+    ViewBag.Title = "Audit Log";
+
+}
+
+@if (Request.IsAuthenticated)
+{
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <h2 class="fw-bold text-success text-center">  <i class="fa fa-fw fa-clipboard-list"></i> Audit Log</h2>
+
+    <div class="container mt-4">
+
+
+        <!-- Filter Form -->
+        @using (Html.BeginForm("Index", "AuditLogs", FormMethod.Get))
+        {
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-3 col-sm-6">
+                    <label class="form-label">Action Type</label>
+                    @Html.DropDownList(
+                        "actionTypeFilter",
+                        ViewBag.ActionTypeList as SelectList,
+                        "All",
+                        new { @class = "form-select", onchange = "this.form.submit();" }
+                    )
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <label class="form-label">Status</label>
+                    @Html.DropDownList(
+                        "statusFilter",
+                        new SelectList(new[] { "All", "Success", "Failed" }, ViewBag.CurrentStatus as string),
+                        new { @class = "form-select", onchange = "this.form.submit();" }
+                    )
+                </div>
+
+                @*<div class="col-md-4 col-sm-6 col-12 mb-1 align-content-center">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel-fill me-1 "></i> Apply Filters
+                    </button>
+                </div>*@
+            </div>
+        }
+
+        <!-- Table -->
+        <div class="table-responsive shadow-sm">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="thead-dark text-center">
+                    <tr>
+                        <th>User ID</th>
+                        <th>Action</th>
+                        <th>Table</th>
+                        <th>Old Value</th>
+                        <th>New Value</th>
+                        <th>Status</th>
+                        <th>
+                            @{
+                                // Ensure consistent fallback to "date_desc" if no sortOrder exists
+                                string currentSort = string.IsNullOrEmpty(ViewBag.CurrentSort) ? "date_desc" : ViewBag.CurrentSort;
+                                string nextSort = currentSort == "date_desc" ? "date_asc" : "date_desc";
+                                string sortIcon = currentSort == "date_desc" ? "▼" : "▲";
+                            }
+
+                            @Html.ActionLink(
+                                "Date " + sortIcon,
+                                "Index",
+                                new
+                                {
+                                    sortOrder = nextSort,
+                                    actionTypeFilter = ViewBag.CurrentActionType,
+                                    statusFilter = ViewBag.CurrentStatus,
+                                    page = Model.PageNumber
+                                },
+                                new { @class = "text-decoration-none" }
+                            )
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">No audit logs found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                <tr>
+                    <td class="text-center fw-semibold">@item.UserId</td>
+                    <td class="text-center text-primary">@item.ActionType</td>
+                    <td class="text-center">@item.AffectedTable</td>
+                    <td style="max-width: 150px; word-wrap: break-word;">@item.OldValue</td>
+                    <td style="max-width: 150px; word-wrap: break-word;">@item.NewValue</td>
+                    <td class="text-center">
+                        @if (item.Status == "Success")
+                        {
+                            <span class="badge bg-success px-3 py-2">Success</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger px-3 py-2">Failed</span>
+                        }
+                    </td>
+                    <td class="text-center">@item.CreatedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")</td>
+
+                </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-center mt-4">
+            @Html.PagedListPager(Model, page => Url.Action("Index", new
+            {
+                page,
+                sortOrder = ViewBag.CurrentSort,
+                actionTypeFilter = ViewBag.CurrentActionType,
+                statusFilter = ViewBag.CurrentStatus
+            }),
+            new PagedListRenderOptions
+            {
+                Display = PagedListDisplayMode.IfNeeded,
+                MaximumPageNumbersToDisplay = 7,
+                UlElementClasses = new[] { "pagination" }
+            })
+        </div>
+
+
+
+
+
+        <!-- Optional: Add custom style for pagination if Bootstrap classes don't apply cleanly -->
+        <style>
+            .pagination > li > a,
+            .pagination > li > span {
+                padding: 8px 14px;
+                font-size: 16px;
+                color: #007bff;
+                text-decoration: none;
+            }
+
+            .pagination > .active > a,
+            .pagination > .active > span {
+                background-color: #0d6efd;
+                color: white !important;
+                border-color: #0d6efd;
+            }
+
+            .pagination > li > a:hover {
+                background-color: #e9ecef;
+            }
+        </style>
+
+    </div>
+}

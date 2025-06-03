@@ -1,0 +1,51 @@
+﻿@model CMS.Models.Staff
+
+@{
+    Layout = null;
+}
+
+@if (Request.IsAuthenticated)
+
+{
+
+    <div class="modal fade" id="editStaffModal" tabindex="-1" role="dialog" aria-labelledby="editStaffModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                @using (Html.BeginForm("Edit", "Staffs", FormMethod.Post, new { id = "editStaffForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editStaffModalLabel">Edit Staff</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        @Html.HiddenFor(m => m.StaffID)
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.StaffName)
+                            @Html.TextBoxFor(m => m.StaffName, new { @class = "form-control", required = "required" })
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Contact)
+                            @Html.TextBoxFor(m => m.Contact, new { @class = "form-control", required = "required" })
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Email)
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", required = "required", type = "email" })
+                        </div>
+                        <div class="form-group">
+                            @Html.Label("Location")
+                            @Html.DropDownList("StaffLocation", (IEnumerable<SelectListItem>)ViewBag.StaffLocationOptions, "-- Select Branch or Office --", new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,114 @@
+﻿@model CMS.Models.TowingSticker
+
+@{
+    ViewBag.Title = "Create Towing Sticker";
+}
+
+@if (Request.IsAuthenticated)
+{
+    <h2 class="fw-bold text-success text-center">Create New Towing Sticker</h2>
+
+    using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="form-horizontal shadow p-4 rounded bg-light">
+            <h4 class="mb-3">Towing Sticker Details</h4>
+            <hr />
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.TowingNumber, htmlAttributes: new { @class = "control-label col-md-2" })
+               
+                    @Html.EditorFor(model => model.TowingNumber, new { htmlAttributes = new { @class = "form-control", id = "TowingNumber" } })
+                    @Html.ValidationMessageFor(model => model.TowingNumber, "", new { @class = "text-danger", id = "TowingNumberError" })
+               
+            </div>
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.VehicleNumber, htmlAttributes: new { @class = "control-label col-md-2" })
+               
+                    @Html.EditorFor(model => model.VehicleNumber, new { htmlAttributes = new { @class = "form-control", id = "VehicleNumber" } })
+                    @Html.ValidationMessageFor(model => model.VehicleNumber, "", new { @class = "text-danger", id = "VehicleNumberError" })
+               
+            </div>
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.InsuredName, htmlAttributes: new { @class = "control-label col-md-2" })
+              
+                    @Html.EditorFor(model => model.InsuredName, new { htmlAttributes = new { @class = "form-control", id = "InsuredName" } })
+                    @Html.ValidationMessageFor(model => model.InsuredName, "", new { @class = "text-danger", id = "InsuredNameError" })
+               
+            </div>
+
+            <div class="form-group mb-4">
+                @Html.LabelFor(model => model.PolicyNumber, htmlAttributes: new { @class = "control-label col-md-2" })
+                
+                    @Html.EditorFor(model => model.PolicyNumber, new { htmlAttributes = new { @class = "form-control", id = "PolicyNumber" } })
+                    @Html.ValidationMessageFor(model => model.PolicyNumber, "", new { @class = "text-danger", id = "PolicyNumberError" })
+                
+            </div>
+
+            <div class="form-group">
+                <div class="d-flex justify-content-between">
+                    <input type="submit" value="Create" class="btn" id="createButton" style="background-color: #94038f; color: white;" />
+                    @Html.ActionLink(" Back to List", "Index", null, new { @class = "btn btn-secondary" })
+                </div>
+            </div>
+        </div>
+    }
+
+   
+}
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#createButton').click(function (e) {
+                e.preventDefault();
+
+                // Clear previous errors
+                $('#TowingNumberError, #VehicleNumberError, #InsuredNameError, #PolicyNumberError').text('');
+
+                // Get values to check
+                var towingNumber = $('#TowingNumber').val();
+                var vehicleNumber = $('#VehicleNumber').val();
+                var insuredName = $('#InsuredName').val();
+                var policyNumber = $('#PolicyNumber').val();
+
+                $.ajax({
+                    url: '@Url.Action("CheckDuplicate", "TowingStickers")',
+                    type: 'POST',
+                    data: {
+                        TowingNumber: towingNumber,
+                        VehicleNumber: vehicleNumber,
+                        InsuredName: insuredName,
+                        PolicyNumber: policyNumber
+                    },
+                    success: function (response) {
+                        if (response.towingExists) {
+                            $('#TowingNumberError').text('This Towing Number already exists.');
+                        }
+                        if (response.vehicleExists) {
+                            $('#VehicleNumberError').text('This Vehicle Number already exists.');
+                        }
+                        if (response.insuredExists) {
+                            $('#InsuredNameError').text('This Insured Name already exists.');
+                        }
+                        if (response.policyExists) {
+                            $('#PolicyNumberError').text('This Policy Number already exists.');
+                        }
+
+                        if (!response.towingExists && !response.vehicleExists && !response.insuredExists && !response.policyExists) {
+                            $('form').submit();
+                        }
+                    },
+                    error: function () {
+                        alert("An error occurred while checking duplicates.");
+                    }
+                });
+            });
+        });
+    </script>
+}

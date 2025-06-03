@@ -1,0 +1,270 @@
+﻿@model IEnumerable<CMS.Models.Branch>
+
+@{
+    ViewBag.Title = "Branches";
+    int count = 1;
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+
+<h2 class="fw-bold text-success text-center"><i class="fas fa-code-branch"></i> Branches</h2>
+
+
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover table-striped">
+        <thead class="thead-dark">
+            <tr style="color:black;">
+                <th class="col-small text-center">#</th>
+                <th class="text-left">@Html.DisplayNameFor(model => model.First().BranchName)</th>
+                <th class="text-left">@Html.DisplayNameFor(model => model.First().BranchContact)</th>
+                <th class="text-left">@Html.DisplayNameFor(model => model.First().SecondaryContact)</th>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th class="col-action text-left">Actions</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@count</td>
+                    <td class="text-left">@item.BranchName</td>
+                    <td class="text-left"><a href="tel:@item.BranchContact">@item.BranchContact</a></td>
+                    <td class="text-left">
+                        @if (!string.IsNullOrEmpty(item.SecondaryContact))
+                        {
+                            <a href="tel:@item.SecondaryContact">@item.SecondaryContact</a>
+                        }
+                        else
+                        {
+                            <span style="visibility:hidden;">-</span> <!-- keeps layout aligned -->
+                        }
+                    </td>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2" role="group">
+
+
+
+                                <a href="@Url.Action("Edit", "Branches", new { id = item.BranchID })" class="btn btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+
+
+                                <!-- Delete Action -->
+                                <!--<a href="javascript:void(0);" class="btn btn-delete mx-1 delete-branch"
+                                   data-id="@item.BranchID"
+                                   data-name="@item.BranchName">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </a>-->
+
+
+
+                            </div>
+                        </td>
+                    }
+                </tr>
+                count++;
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    @*<button type="button" class="btn-add-branch"
+                data-toggle="modal" data-target="#addBranchModal"
+                title="Add New Branch">
+            <i class="fas fa-plus"></i>
+        </button>*@
+
+    <a href="@Url.Action("Create", "Branches")" class="btn-add-branch" title="Add New Branch">
+        <i class="fas fa-plus"></i>
+    </a>
+
+
+
+
+
+
+
+
+
+    <!-- Delete Branch Modal -->
+    <div class="modal fade" id="deleteBranchModal" tabindex="-1" role="dialog" aria-labelledby="deleteBranchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                @using (Html.BeginForm("DeleteConfirmed", "Branches", FormMethod.Post, new { id = "deleteBranchForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="BranchID" id="deleteBranchID" />
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteBranchModalLabel">Confirm Delete</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete <strong id="branchToDeleteName"></strong>?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary-gradient" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-secondary-gradient">Delete</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.delete-branch').click(function () {
+                var branchId = $(this).data('id');
+                var branchName = $(this).data('name');
+
+                $('#deleteBranchID').val(branchId);
+                $('#branchToDeleteName').text(branchName);
+                $('#deleteBranchModal').modal('show');
+            });
+        });
+    </script>
+}
+
+
+<!-- Custom Button Styles -->
+<style>
+
+
+
+    .col-small {
+        width: 5%;
+    }
+
+    .col-medium {
+        width: 15%;
+    }
+
+    .col-large {
+        width: 25%;
+    }
+
+    .col-action {
+        width: 10%;
+        text-align: center;
+    }
+
+
+
+
+    .header-gradient {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(to right, #6366f1, #4338ca);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+
+    .btn-edit {
+        background: linear-gradient(to right, #800080, #a64ca6); /* Purple gradient */
+        color: #fff;
+        padding: 0.4rem 1rem;
+        border-radius: 25px;
+        font-weight: 400;
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 8px rgba(128, 0, 128, 0.2); /* Subtle purple shadow */
+    }
+
+        .btn-edit:hover {
+            background: linear-gradient(to right, #5a005a, #8e3b8e); /* Darker purple hover */
+            transform: translateY(-2px);
+        }
+
+
+
+    .btn-delete {
+        background: linear-gradient(to right, #ef4444, #b91c1c);
+        color: #fff;
+        padding: 0.3rem 0.75rem;
+        border-radius: 25px;
+        font-weight: 400;
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 8px rgba(185, 28, 28, 0.2);
+    }
+
+        .btn-delete:hover {
+            background: linear-gradient(to right, #dc2626, #991b1b);
+            transform: translateY(-2px);
+        }
+
+
+    .btn-add-branch {
+        background: #2e7d32; /* Green gradient */
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        z-index: 1050;
+    }
+
+        .btn-add-branch:hover {
+            background-color: #1b5e20;
+            transform: translateY(-3px);
+            color: white;
+        }
+
+
+    .btn-primary-gradient {
+        background: linear-gradient(to right, #6366f1, #4338ca);
+        color: #fff;
+        padding: 0.4rem 1.2rem;
+        border-radius: 30px;
+        font-weight: 400;
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 8px rgba(67, 56, 202, 0.2);
+    }
+
+        .btn-primary-gradient:hover {
+            background: linear-gradient(to right, #4f46e5, #312e81);
+            transform: translateY(-2px);
+        }
+
+
+    .btn-secondary-gradient {
+        background: linear-gradient(45deg, #d32f2f, #e57373);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        font-weight: 400;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+        border-radius: 30px;
+    }
+
+        .btn-secondary-gradient:hover {
+            background: linear-gradient(45deg, #b71c1c, #d32f2f);
+            transform: translateY(-2px);
+        }
+</style>

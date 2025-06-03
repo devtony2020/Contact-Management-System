@@ -1,0 +1,67 @@
+﻿@model CMS.Models.Staff
+
+@{
+    ViewBag.Title = "Create Staff";
+}
+
+@if (Request.IsAuthenticated)
+{
+    <h2 class="fw-bold text-success text-center">Create New Staff</h2>
+
+    using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="form-horizontal shadow p-4 rounded bg-light">
+            <h4 class="mb-3">Staff Details</h4>
+            <hr />
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.StaffName, htmlAttributes: new { @class = "control-label col-md-2" })
+                
+                    @Html.EditorFor(model => model.StaffName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.StaffName, "", new { @class = "text-danger" })
+                
+            </div>
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.Contact, htmlAttributes: new { @class = "control-label col-md-2" })
+               
+                    @Html.EditorFor(model => model.Contact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Contact, "", new { @class = "text-danger" })
+               
+            </div>
+
+            <div class="form-group mb-3">
+                @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-2" })
+                
+                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+               
+            </div>
+
+            <div class="form-group mb-4">
+                @Html.Label("Location", htmlAttributes: new { @class = "control-label col-md-2" })
+                
+                    @Html.DropDownList("StaffLocation", (IEnumerable<SelectListItem>)ViewBag.StaffLocationOptions, "-- Select Branch or Office --", new { @class = "form-control" })
+                
+            </div>
+
+            <div class="d-flex justify-content-between">
+               
+                    <input type="submit" value="Create" class="btn" style="background-color: #94038f; color: white;" />
+                    @Html.ActionLink(" Back to List", "Index", null, new { @class = "btn btn-secondary" })
+               
+            </div>
+        </div>
+    }
+
+    <div class="mt-3">
+       
+    </div>
+
+    @section Scripts {
+        @Scripts.Render("~/bundles/jqueryval")
+    }
+}

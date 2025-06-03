@@ -1,0 +1,36 @@
+﻿@model List<CMS.Models.TowingSticker>
+
+@{
+    //Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Preview Towing Stickers";
+}
+
+@if (Request.IsAuthenticated)
+{
+
+
+    <table class="table table-hover table-striped align-middle text-center">
+        <thead>
+            <tr>
+                <th class="fw-bold">Towing Number</th>
+                <th class="fw-bold">Vehicle Number</th>
+                <th class="fw-bold">Insured Name</th>
+                <th class="fw-bold">Policy Number</th>
+                <th class="fw-bold">Created Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sticker in Model)
+            {
+                <tr>
+                    <td>@sticker.TowingNumber</td>
+                    <td>@sticker.VehicleNumber</td>
+                    <td>@sticker.InsuredName</td>
+                    <td>@sticker.PolicyNumber</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+}

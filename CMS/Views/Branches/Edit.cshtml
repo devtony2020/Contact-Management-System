@@ -1,0 +1,51 @@
+﻿@model CMS.Models.Branch
+
+@{
+    ViewBag.Title = "Edit Branch";
+}
+
+@if (Request.IsAuthenticated)
+{
+    <div class="container mt-5">
+        <h2 class="fw-bold text-success text-center">Edit Branch</h2>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="card shadow-sm p-4 rounded">
+                <h4 class="mb-3">Branch Details</h4>
+                <hr />
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.BranchID)
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.BranchName, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.BranchName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.BranchName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.BranchContact, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.BranchContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.BranchContact, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.SecondaryContact, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.SecondaryContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.SecondaryContact, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="text-end">
+                    <input type="submit" value="Save" class="btn btn-success" />
+                    @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary ms-2" })
+                </div>
+            </div>
+        }
+
+        @section Scripts {
+            @Scripts.Render("~/bundles/jqueryval")
+        }
+    </div>
+}

@@ -1,0 +1,62 @@
+﻿@model CMS.Models.Agency
+
+@{
+    ViewBag.Title = "Create Agency";
+}
+
+@if (Request.IsAuthenticated)
+{
+    <div class="container mt-4">
+        <h2 class="fw-bold text-success text-center">Create Agency</h2>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="card shadow p-4">
+                <h4 class="mb-3">Agency Details</h4>
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(model => model.AgencyName, htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.AgencyName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.AgencyName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(model => model.AgencyContact, htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.AgencyContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.AgencyContact, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group mb-3">
+                    @Html.LabelFor(model => model.SecondaryContact, htmlAttributes: new { @class = "form-label" })
+                    @Html.EditorFor(model => model.SecondaryContact, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.SecondaryContact, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group mb-4">
+                    @Html.LabelFor(model => model.BranchID, "Branch", htmlAttributes: new { @class = "form-label" })
+                    @Html.DropDownList("BranchID", null, "Select Branch", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.BranchID, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <input type="submit" value="Create" class="btn" style="background-color: #94038f; color: white;" />
+
+                    @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary" })
+                </div>
+            </div>
+        }
+
+        @section Scripts {
+            @Scripts.Render("~/bundles/jqueryval")
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-warning text-center mt-5">
+        You must be logged in to access this page.
+    </div>
+}

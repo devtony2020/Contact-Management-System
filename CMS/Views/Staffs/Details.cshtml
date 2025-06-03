@@ -1,0 +1,71 @@
+﻿@model CMS.Models.Staff
+
+@{
+    ViewBag.Title = "Details";
+}
+
+@if (Request.IsAuthenticated)
+
+{
+
+
+
+
+    if (User.IsInRole("Admin"))
+    {
+
+        <h2>Details</h2>
+
+        <div>
+            <h4>Staff</h4>
+            <hr />
+            <dl class="dl-horizontal">
+                <dt>
+                    @Html.DisplayNameFor(model => model.Agency.AgencyName)
+                </dt>
+
+                <dd>
+                    @Html.DisplayFor(model => model.Agency.AgencyName)
+                </dd>
+
+                <dt>
+                    @Html.DisplayNameFor(model => model.Branch.BranchName)
+                </dt>
+
+                <dd>
+                    @Html.DisplayFor(model => model.Branch.BranchName)
+                </dd>
+
+                <dt>
+                    @Html.DisplayNameFor(model => model.StaffName)
+                </dt>
+
+                <dd>
+                    @Html.DisplayFor(model => model.StaffName)
+                </dd>
+
+                <dt>
+                    @Html.DisplayNameFor(model => model.Contact)
+                </dt>
+
+                <dd>
+                    @Html.DisplayFor(model => model.Contact)
+                </dd>
+
+                <dt>
+                    @Html.DisplayNameFor(model => model.Email)
+                </dt>
+
+                <dd>
+                    @Html.DisplayFor(model => model.Email)
+                </dd>
+
+            </dl>
+        </div>
+        <p>
+            @Html.ActionLink("Edit", "Edit", new { id = Model.StaffID }) |
+            @Html.ActionLink("Back to List", "Index")
+        </p>
+    }
+
+}

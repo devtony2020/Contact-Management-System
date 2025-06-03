@@ -1,0 +1,517 @@
+﻿
+
+@{
+    ViewBag.Title = "Home";
+}
+
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Font Awesome 6.5.0 (or latest version) -->
+
+
+
+
+
+@if (Request.IsAuthenticated)
+{
+
+    <h2 class="fw-bold text-success text-center">Dashboard</h2>
+
+
+    <div style="max-height: 100vh; overflow-y: auto; padding: 20px;">
+
+
+
+
+        <div class="row">
+            <!-- ============================================================== -->
+            <!-- Staff  -->
+            <!-- ============================================================== -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12">
+                <div class="card border-3 border-top border-top-red">
+                    <div class="card-body">
+                        <h5 class="text-muted"> Staff</h5>
+                        <div class="metric-value d-inline-block">
+                            <h1 class="mb-1">@ViewBag.Staffs</h1>
+                        </div>
+                        <div class="metric-label d-inline-block float-right text-success font-weight-bold">
+                            <span class="icon-circle-small icon-box-xs text-red bg-red-light"><i class="fas fa-user-tie">
+                                    </i></span><span class="ml-1"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- end Staff  -->
+            <!-- ============================================================== -->
+            <!-- ============================================================== -->
+            <!-- Agencies  -->
+            <!-- ============================================================== -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12">
+                <div class="card border-3 border-top border-top-purple">
+                    <div class="card-body">
+                        <h5 class="text-muted">  Agencies</h5>
+                        <div class="metric-value d-inline-block">
+                            <h1 class="mb-1">@ViewBag.Agencies</h1>
+                        </div>
+                        <div class="metric-label d-inline-block float-right text-success font-weight-bold">
+                            <span class="icon-circle-small icon-box-xs text-purple bg-purple-light">
+                            <i class="fas fa-building"></i></span><span class="ml-1"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- end Agencies  -->
+            <!-- ============================================================== -->
+            <!-- ============================================================== -->
+            <!-- Branches  -->
+            <!-- ============================================================== -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12">
+                <div class="card border-3 border-top border-top-green">
+                    <div class="card-body">
+                        <h5 class="text-muted">  Branches</h5>
+                        <div class="metric-value d-inline-block">
+                            <h1 class="mb-1">@ViewBag.Branches</h1>
+                        </div>
+                        <div class="metric-label d-inline-block float-right text-success font-weight-bold">
+                            <span class="icon-circle-small icon-box-xs text-green bg-green-light">
+                            <i class="fas fa-code-branch"></i></span><span class="ml-1"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- end Branches  -->
+            <!-- ============================================================== -->
+            <!-- ============================================================== -->
+            <!-- ============================================================== -->
+            <!-- Towing Stickers   -->
+            <!-- ============================================================== -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12">
+                <div class="card border-3 border-top border-top-blue">
+                    <div class="card-body">
+                        <h5 class="text-muted">  Towing Stickers </h5>
+                        <div class="metric-value d-inline-block">
+                            <h1 class="mb-1">@ViewBag.TowingStickers</h1>
+                        </div>
+                        <div class="metric-label d-inline-block float-right text-success font-weight-bold">
+                            <span class="icon-circle-small icon-box-xs text-green bg-green-light">
+                            <i class="fas fa-ticket-alt"></i>
+                                </span><span class="ml-1"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- end Towing Stickers  -->
+            <!-- ============================================================== -->
+        </div>
+
+
+
+
+        <div class="row">
+
+            <!-- ============================================================== -->
+            <!-- sales traffic country source  -->
+            <!-- ============================================================== -->
+            <div class="col-xl-6 col-lg-12 col-md-6 col-sm-12 col-sm-12">
+                <div class="card">
+                    <h5 class="card-header">Staff In Branches </h5>
+                    <div class="card-body p-0 flex-grow-1">
+                        <ul class="country-sales list-group list-group-flush">
+                            <li class="country-sales-content list-group-item">
+                                <span class="mr-2"><i class="flag-icon flag-icon-us" title="us" id="us"></i> </span>
+                                <span class="">Head Office</span><span class="float-right text-dark">@ViewBag.StaffCountHD</span>
+                            </li>
+                            <li class="list-group-item country-sales-content">
+                                <span class="mr-2"><i class="flag-icon flag-icon-ca" title="ca" id="ca"></i></span><span class="">Tamale</span><span class="float-right text-dark">@ViewBag.StaffCountTA</span>
+                            </li>
+                            <li class="list-group-item country-sales-content">
+                                <span class="mr-2"><i class="flag-icon flag-icon-ru" title="ru" id="ru"></i></span><span class="">Kumasi</span><span class="float-right text-dark">@ViewBag.StaffCountK</span>
+                            </li>
+                            <li class="list-group-item country-sales-content">
+                                <span class=" mr-2"><i class="flag-icon flag-icon-in" title="in" id="in"></i></span><span class="">Sunyani</span><span class="float-right text-dark">@ViewBag.StaffCountS</span>
+                            </li>
+
+                            <li class="list-group-item country-sales-content">
+                                <span class=" mr-2"><i class="flag-icon flag-icon-in" title="in" id="in"></i></span><span class="">Lapaz</span><span class="float-right text-dark">@ViewBag.StaffCountL</span>
+                            </li>
+
+
+                        </ul>
+                    </div>
+
+                </div>
+
+
+            </div>
+            <!-- ============================================================== -->
+            <!-- end sales traffice country source  -->
+            <!-- ============================================================== -->
+
+
+
+
+
+
+
+            <div class="col-xl-6 col-lg-12 col-md-6 col-sm-12 col-sm-12">
+                <!-- ============================================================== -->
+                <!-- social source  -->
+                <!-- ============================================================== -->
+                <div class="card  ">
+                    <h5 class="card-header"> Our Social Media Platforms</h5>
+                    <div class="card-body p-0 flex-grow-1">
+                        <ul class="social-sales list-group list-group-flush">
+                            <li class="list-group-item social-sales-content">
+                                <span class="social-sales-icon-circle facebook-bgcolor mr-2">
+                                    <i class="fab fa-facebook-f"></i>
+                                </span><span class="social-sales-name"> </span><a href="#">Follow us on Facebook</a>
+                                <span class="social-sales-count text-dark"></span>
+                            </li>
+                            <li class="list-group-item social-sales-content">
+                                <span class="social-sales-icon-circle x-bgcolor mr-2">
+                                    <i class="fa-brands fa-x-twitter"> </i>
+                                </span>
+                                <span class="social-sales-name"> <a href="#">Follow us on X</a></span>
+                                <span class="social-sales-count text-dark"></span>
+                            </li>
+
+                            <li class="list-group-item social-sales-content">
+                                <span class="social-sales-icon-circle instagram-bgcolor mr-2"><i class="fab fa-instagram"></i></span>
+                                <span class="social-sales-name"><a href="#">Follow us on Instagram</a></span>
+                                <span class="social-sales-count text-dark"></span>
+                            </li>
+
+
+
+                            <li class="list-group-item social-sales-content">
+                                <span class="social-sales-icon-circle youtube-bgcolor mr-2">
+                                    <i class="fab fa-youtube"></i>
+                                </span>
+                                <span class="social-sales-name"><a href="#">Follow us on YouTube</a></span>
+                                <span class="social-sales-count text-dark"></span>
+                            </li>
+
+
+                            <li class="list-group-item social-sales-content d-flex align-items-center">
+                                <span class="social-sales-icon-circle threads-bgcolor mr-2 d-flex justify-content-center align-items-center">
+                                    <i class="fa-brands fa-threads"></i>
+                                </span>
+                                <span class="social-sales-name flex-grow-1"><a href="#">Follow us on Threads</a></span>
+                                <span class="social-sales-count text-dark"></span>
+                            </li>
+
+                            <li class="list-group-item social-sales-content d-flex align-items-center">
+                                <span class="social-sales-icon-circle outlook-bgcolor mr-2 d-flex justify-content-center align-items-center">
+                                    <i class="fas fa-envelope"></i> <!-- Outlook icon substitute -->
+                                </span>
+                                <span class="social-sales-name flex-grow-1">
+                                    <a href="#">Email us on Outlook</a>
+                                </span>
+                                <span class="social-sales-count text-dark"></span>
+                            </li>
+
+
+                        </ul>
+                    </div>
+
+                </div>
+                <!-- ============================================================== -->
+                <!-- end social source  -->
+                <!-- ============================================================== -->
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <style>
+
+
+
+
+
+        .dashboard-wrapper {
+            max-height: 100vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+      
+
+
+
+        .facebook-bgcolor {
+            background-color: #3b5998;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+
+        }
+
+        .instagram-bgcolor {
+            background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        .threads-bgcolor {
+            background-color: #000000;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 16px;
+        }
+
+
+        .youtube-bgcolor {
+            background-color: #FF0000;
+            color: white;
+        }
+
+        .outlook-bgcolor {
+            background-color: #0072C6; /* Outlook blue */
+            color: white;
+        }
+
+
+
+
+
+
+
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            margin-bottom: 25px;
+            background-color: #f9fafb; /* subtle off-white background */
+            padding: 1rem;
+        }
+
+            .card:hover {
+                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+                transform: translateY(-5px);
+                transition: all 0.3s ease-in-out;
+            }
+
+            .card .card-header {
+                font-weight: 300;
+                font-size: 1.125rem;
+                background: linear-gradient(to right, #28a745, #218838);
+                color: white;
+                padding: 16px;
+                border-top-left-radius: 16px;
+                border-top-right-radius: 16px;
+            }
+
+        .card-body {
+            padding: 1.25rem 1.5rem;
+            background-color: #ffffff;
+            border-radius: 0 0 16px 16px;
+        }
+        .metric-value h1 {
+            font-size: 2.25rem;
+            color: #343a40;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .icon-circle-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            color: white;
+        }
+        .bg-success-light {
+            background-color: #28a74533; /* stronger transparent green */
+        }
+
+        .bg-danger-light {
+            background-color: #dc354533; /* stronger transparent red */
+        }
+
+
+        .metric-label.text-success .icon-circle-small {
+            background-color: #28a745;
+        }
+
+        .metric-label.text-danger .icon-circle-small {
+            background-color: #dc3545;
+        }
+
+        .metric-label.float-right {
+            float: right;
+        }
+
+
+
+        /* Card top borders */
+        .border-top-purple {
+            border-top-color: #6f42c1 !important; /* Purple */
+        }
+
+        .border-top-green {
+            border-top-color: #28a745 !important; /* Green */
+        }
+
+        .border-top-red {
+            border-top-color: #dc3545 !important; /* Red */
+        }
+
+        .border-top-blue {
+            border-top-color: #007bff !important; /* Blue */
+        }
+
+
+
+
+
+
+     
+
+
+
+
+
+
+        .social-sales-icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f1f1f1;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .facebook-bgcolor {
+            background-color: #3b5998;
+        }
+
+        .x-bgcolor {
+            background-color: black;
+        }
+
+        .instagram-bgcolor {
+            background-color: #e4405f;
+        }
+
+        .youtube-bgcolor {
+            background-color: #ff0000;
+        }
+
+        .threads-bgcolor {
+            background-color: #000000;
+        }
+
+        .outlook-bgcolor {
+            background-color: #0072c6;
+        }
+
+        .social-sales a {
+            font-weight: 600;
+            color: #343a40;
+            text-decoration: none;
+        }
+
+            .social-sales a:hover {
+                color: #224abe;
+                text-decoration: underline;
+            }
+
+
+
+        .country-sales .list-group-item {
+            padding-top: 6px;
+            padding-bottom: 6px;
+            padding-left: 10px;
+            padding-right: 20px;
+            margin-bottom: 2px; /* Optional: controls space between items */
+            font-size: 14px; /* Optional: slightly smaller text */
+            line-height: 1.2; /* Tightens vertical spacing */
+            height: 65px;
+        }
+
+
+
+
+    </style>
+
+
+
+
+
+
+
+
+    <script>
+        $(document).ready(function () {
+            $('.metric-value h1').each(function () {
+                const $this = $(this);
+                const countTo = parseInt($this.text().replace(/,/g, ''), 10);
+                $({ countNum: 0 }).animate({
+                    countNum: countTo
+                }, {
+                    duration: 2000,
+                    easing: 'swing',
+                    step: function () {
+                        $this.text(Math.floor(this.countNum));
+                    },
+                    complete: function () {
+                        $this.text(this.countNum);
+                    }
+                });
+            });
+        });
+
+        $(document).ready(function () {
+            $('.row .col-xl-3, .col-xl-6, .col-xl-5').hide().fadeIn(800);
+        });
+
+    </script>
+
+
+
+
+
+
+
+
+
+
+
+}

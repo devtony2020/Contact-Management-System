@@ -1,0 +1,79 @@
+﻿@model CMS.Models.AuditLog
+
+@{
+    ViewBag.Title = "Details";
+}
+
+@if (Request.IsAuthenticated)
+
+{
+
+    <h2>Details</h2>
+
+    <div>
+        <h4>AuditLog</h4>
+        <hr />
+        <dl class="dl-horizontal">
+            <dt>
+                @Html.DisplayNameFor(model => model.UserId)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.UserId)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.ActionType)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.ActionType)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.AffectedTable)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.AffectedTable)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.OldValue)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.OldValue)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.NewValue)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.NewValue)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.Status)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.Status)
+            </dd>
+
+            <dt>
+                @Html.DisplayNameFor(model => model.CreatedAt)
+            </dt>
+
+            <dd>
+                @Html.DisplayFor(model => model.CreatedAt)
+            </dd>
+
+        </dl>
+    </div>
+    <p>
+        @Html.ActionLink("Edit", "Edit", new { id = Model.AuditLogId }) |
+        @Html.ActionLink("Back to List", "Index")
+    </p>
+}

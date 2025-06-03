@@ -1,0 +1,53 @@
+﻿@model CMS.Models.TowingSticker
+
+@{
+    ViewBag.Title = "Edit Towing Sticker";
+}
+
+@if (Request.IsAuthenticated)
+{
+    <div class="container mt-5">
+        <h2 class="fw-bold text-success text-center">Edit Towing Sticker</h2>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="card shadow-sm p-4 rounded">
+                <h4 class="mb-3">Sticker Details</h4>
+                <hr />
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.Id)
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.TowingNumber, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.TowingNumber, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.TowingNumber, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.VehicleNumber, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.VehicleNumber, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.VehicleNumber, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.InsuredName, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.InsuredName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.InsuredName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.PolicyNumber, new { @class = "form-label" })
+                    @Html.EditorFor(model => model.PolicyNumber, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.PolicyNumber, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="text-end">
+                    <input type="submit" value="Save" class="btn btn-success" />
+                    @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary ms-2" })
+                </div>
+            </div>
+        }
+    </div>
+}
